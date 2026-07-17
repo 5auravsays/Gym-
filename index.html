@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE FITNESS — Strength is Forged, Not Found</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================= TOKENS ============================= */
+:root{
+  --bg: #0b0b0d;
+  --bg-soft: #111114;
+  --card: #16161a;
+  --card-hover: #1c1c21;
+  --steel: #2a2a30;
+  --steel-line: #232328;
+  --text: #f5f5f0;
+  --text-muted: #8b8b93;
+  --ember: #ff5a1f;
+  --ember-2: #ffb800;
+  --ember-deep: #b3280a;
+  --focus: #ffb800;
+  --radius: 14px;
+  --maxw: 1200px;
+}
+
+*{box-sizing:border-box; margin:0; padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter', sans-serif;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+.display{
+  font-family:'Anton', sans-serif;
+  letter-spacing:0.5px;
+  text-transform:uppercase;
+  line-height:1.05;
+}
+img{max-width:100%; display:block;}
+a{color:inherit; text-decoration:none;}
+ul{list-style:none;}
+button{font-family:inherit; cursor:pointer;}
+.container{max-width:var(--maxw); margin:0 auto; padding:0 24px;}
+.section-tag{
+  display:inline-flex; align-items:center; gap:8px;
+  color:var(--ember); font-weight:700; font-size:13px;
+  letter-spacing:2px; text-transform:uppercase; margin-bottom:14px;
+}
+.section-tag::before{
+  content:''; width:24px; height:2px; background:var(--ember); display:inline-block;
+}
+.section-head{max-width:640px; margin-bottom:56px;}
+.section-head h2{font-size:clamp(2rem, 4vw, 3rem); margin-bottom:14px;}
+.section-head p{color:var(--text-muted); font-size:16px; line-height:1.7;}
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  padding:15px 30px; border-radius:8px; font-weight:700; font-size:14px;
+  letter-spacing:0.5px; text-transform:uppercase; border:none;
+  transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  position:relative; overflow:hidden;
+}
+.btn-primary{
+  background:linear-gradient(135deg, var(--ember), var(--ember-2));
+  color:#0b0b0d;
+}
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px -8px rgba(255,90,31,0.55);
+}
+.btn-ghost{
+  background:transparent; color:var(--text); border:1.5px solid var(--steel-line);
+}
+.btn-ghost:hover{ border-color:var(--ember); color:var(--ember); transform:translateY(-3px); }
+:focus-visible{ outline:2px solid var(--focus); outline-offset:3px; }
+
+/* ============================= FORGE PROGRESS BAR ============================= */
+#forge-bar{
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg, var(--ember-deep), var(--ember), var(--ember-2));
+  z-index:1000; transition:width .1s linear;
+  box-shadow:0 0 12px 1px rgba(255,140,30,0.7);
+}
+
+/* ============================= NAVBAR ============================= */
+nav{
+  position:fixed; top:3px; left:0; right:0; z-index:900;
+  padding:26px 0; transition:all .35s ease;
+}
+nav.scrolled{
+  padding:14px 0;
+  background:rgba(11,11,13,0.75);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--steel-line);
+}
+.nav-inner{display:flex; align-items:center; justify-content:space-between;}
+.logo{display:flex; align-items:center; gap:10px; font-family:'Anton',sans-serif; font-size:22px; letter-spacing:1px;}
+.logo span{color:var(--ember);}
+.logo-mark{
+  width:14px; height:22px;
+  background:linear-gradient(180deg, var(--ember-2), var(--ember));
+  clip-path:polygon(50% 0%, 100% 25%, 100% 100%, 0 100%, 0 25%);
+}
+.nav-links{display:flex; gap:38px; align-items:center;}
+.nav-links a{
+  font-size:14px; font-weight:600; color:var(--text-muted);
+  position:relative; padding:6px 0; transition:color .25s ease;
+}
+.nav-links a::after{
+  content:''; position:absolute; left:0; bottom:0; height:2px; width:0%;
+  background:linear-gradient(90deg,var(--ember),var(--ember-2));
+  transition:width .3s ease;
+}
+.nav-links a:hover{color:var(--text);}
+.nav-links a:hover::after{width:100%;}
+.nav-cta{display:flex; align-items:center; gap:18px;}
+.nav-cta .btn{padding:11px 22px; font-size:13px;}
+.burger{display:none; flex-direction:column; gap:5px; background:none; border:none; z-index:950;}
+.burger span{width:26px; height:2px; background:var(--text); border-radius:2px; transition:all .3s ease;}
+
+.mobile-menu{
+  position:fixed; inset:0; background:var(--bg); z-index:890;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:32px;
+  transform:translateY(-100%); transition:transform .4s ease; 
+}
+.mobile-menu.open{ transform:translateY(0); }
+.mobile-menu a{font-family:'Anton'; font-size:28px; text-transform:uppercase;}
+
+/* ============================= HERO ============================= */
+.hero{
+  position:relative; min-height:100vh; display:flex; align-items:center;
+  padding-top:120px; overflow:hidden;
+}
+#ember-canvas{position:absolute; inset:0; z-index:0; opacity:0.6;}
+.hero-grid-lines{
+  position:absolute; inset:0; z-index:0;
+  background-image:
+    linear-gradient(rgba(255,90,31,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,90,31,0.05) 1px, transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 70% 70% at 50% 40%, black 20%, transparent 75%);
+}
+.hero-content{position:relative; z-index:2; max-width:820px;}
+.hero-eyebrow{
+  display:inline-flex; align-items:center; gap:10px; padding:8px 16px;
+  border:1px solid var(--steel-line); border-radius:100px; font-size:13px;
+  color:var(--ember-2); font-weight:600; margin-bottom:28px;
+  background:rgba(255,90,31,0.06);
+}
+.hero-eyebrow .dot{width:7px; height:7px; border-radius:50%; background:var(--ember); box-shadow:0 0 10px 2px var(--ember);}
+.hero h1{ font-size:clamp(2.8rem, 7vw, 5.2rem); margin-bottom:20px;}
+.hero h1 .accent{
+  background:linear-gradient(90deg, var(--ember), var(--ember-2));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+#typed-role{
+  display:block; font-size:clamp(1.1rem, 2.4vw, 1.6rem); color:var(--text-muted);
+  font-family:'Inter'; font-weight:600; text-transform:none; letter-spacing:0; margin-top:6px; min-height:1.6em;
+}
+#typed-role .cursor{ display:inline-block; width:3px; background:var(--ember); margin-left:4px; animation:blink 0.9s steps(1) infinite;}
+@keyframes blink{ 50%{opacity:0;} }
+.hero p.lede{ font-size:17px; color:var(--text-muted); line-height:1.8; max-width:560px; margin:22px 0 36px; }
+.hero-actions{display:flex; gap:16px; flex-wrap:wrap; margin-bottom:56px;}
+.hero-meta{ display:flex; gap:44px; flex-wrap:wrap; }
+.hero-meta div{ display:flex; flex-direction:column; gap:4px; }
+.hero-meta .num{ font-family:'Anton'; font-size:1.9rem; color:var(--ember-2); }
+.hero-meta .lbl{ font-size:12.5px; color:var(--text-muted); letter-spacing:1px; text-transform:uppercase; }
+
+/* ============================= REVEAL ANIMATION ============================= */
+.reveal{ opacity:0; transform:translateY(36px); transition:opacity .8s cubic-bezier(.2,.7,.3,1), transform .8s cubic-bezier(.2,.7,.3,1); }
+.reveal.in{ opacity:1; transform:translateY(0); }
+.reveal-stagger > *{ opacity:0; transform:translateY(30px); transition:opacity .7s ease, transform .7s ease; }
+.reveal-stagger.in > *{ opacity:1; transform:translateY(0); }
+.reveal-stagger.in > *:nth-child(1){transition-delay:0.05s;}
+.reveal-stagger.in > *:nth-child(2){transition-delay:0.15s;}
+.reveal-stagger.in > *:nth-child(3){transition-delay:0.25s;}
+.reveal-stagger.in > *:nth-child(4){transition-delay:0.35s;}
+.reveal-stagger.in > *:nth-child(5){transition-delay:0.45s;}
+.reveal-stagger.in > *:nth-child(6){transition-delay:0.55s;}
+
+section{ padding:110px 0; position:relative; }
+
+/* ============================= STATS ============================= */
+.stats{ border-top:1px solid var(--steel-line); border-bottom:1px solid var(--steel-line); background:var(--bg-soft); padding:70px 0;}
+.stats-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; text-align:center; }
+.stat-item .num{ font-family:'Anton'; font-size:clamp(2.2rem,5vw,3.4rem); background:linear-gradient(180deg,var(--ember-2),var(--ember)); -webkit-background-clip:text; background-clip:text; color:transparent;}
+.stat-item .lbl{ color:var(--text-muted); font-size:13.5px; text-transform:uppercase; letter-spacing:1.5px; margin-top:6px;}
+
+/* ============================= PROGRAMS ============================= */
+.programs-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.prog-card{
+  background:var(--card); border:1px solid var(--steel-line); border-radius:var(--radius);
+  padding:32px 28px; position:relative; overflow:hidden;
+  transition:transform .35s ease, border-color .35s ease, background .35s ease;
+  transform-style:preserve-3d; will-change:transform;
+}
+.prog-card::before{
+  content:''; position:absolute; top:-40%; right:-40%; width:70%; height:70%; border-radius:50%;
+  background:radial-gradient(circle, rgba(255,90,31,0.18), transparent 70%);
+  opacity:0; transition:opacity .35s ease;
+}
+.prog-card:hover{ border-color:rgba(255,90,31,0.4); background:var(--card-hover); }
+.prog-card:hover::before{ opacity:1; }
+.prog-icon{
+  width:52px; height:52px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  background:linear-gradient(135deg, rgba(255,90,31,0.18), rgba(255,184,0,0.1));
+  font-size:24px; margin-bottom:22px; position:relative; z-index:1;
+}
+.prog-card h3{ font-size:1.25rem; margin-bottom:10px; font-family:'Anton'; text-transform:uppercase; position:relative; z-index:1;}
+.prog-card p{ color:var(--text-muted); font-size:14.5px; line-height:1.7; margin-bottom:18px; position:relative; z-index:1;}
+.tags{ display:flex; gap:8px; flex-wrap:wrap; position:relative; z-index:1;}
+.tag{
+  font-size:11.5px; padding:5px 11px; border-radius:100px; border:1px solid var(--steel-line);
+  color:var(--text-muted); font-weight:600; letter-spacing:0.3px;
+}
+
+/* ============================= TRAINERS ============================= */
+.trainers-grid{ display:grid; grid-template-columns:repeat(4,1fr); gap:22px; }
+.trainer-card{
+  background:var(--card); border:1px solid var(--steel-line); border-radius:var(--radius);
+  overflow:hidden; transition:transform .35s ease, box-shadow .35s ease;
+}
+.trainer-card:hover{ transform:translateY(-8px); box-shadow:0 20px 40px -18px rgba(0,0,0,0.6); }
+.trainer-photo{
+  height:220px; background:linear-gradient(160deg, var(--steel), var(--bg-soft));
+  display:flex; align-items:center; justify-content:center; font-family:'Anton'; font-size:3rem; color:var(--steel-line);
+  position:relative; overflow:hidden;
+}
+.trainer-photo::after{
+  content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent 60%, rgba(0,0,0,0.5));
+}
+.trainer-info{ padding:20px; }
+.trainer-info h4{ font-family:'Anton'; font-size:1.05rem; text-transform:uppercase; margin-bottom:4px;}
+.trainer-info span{ color:var(--ember-2); font-size:13px; font-weight:600;}
+
+/* ============================= PRICING ============================= */
+.pricing-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; align-items:stretch; }
+.price-card{
+  background:var(--card); border:1px solid var(--steel-line); border-radius:var(--radius);
+  padding:38px 32px; display:flex; flex-direction:column; transition:transform .35s ease, border-color .35s ease;
+}
+.price-card:hover{ transform:translateY(-8px); }
+.price-card.featured{
+  border-color:var(--ember); background:linear-gradient(180deg, rgba(255,90,31,0.08), var(--card) 30%);
+  position:relative;
+}
+.price-card.featured::before{
+  content:'MOST FORGED'; position:absolute; top:-13px; left:32px; background:linear-gradient(90deg,var(--ember),var(--ember-2));
+  color:#0b0b0d; font-size:11px; font-weight:800; padding:5px 12px; border-radius:100px; letter-spacing:1px;
+}
+.price-name{ font-family:'Anton'; font-size:1.3rem; text-transform:uppercase; margin-bottom:6px;}
+.price-desc{ color:var(--text-muted); font-size:13.5px; margin-bottom:24px;}
+.price-amount{ display:flex; align-items:baseline; gap:6px; margin-bottom:28px;}
+.price-amount .curr{ font-size:1.2rem; color:var(--ember-2); font-weight:700;}
+.price-amount .num{ font-family:'Anton'; font-size:3rem;}
+.price-amount .per{ color:var(--text-muted); font-size:13.5px;}
+.price-features{ flex:1; margin-bottom:28px; }
+.price-features li{ display:flex; align-items:center; gap:10px; font-size:14px; color:var(--text-muted); padding:9px 0; border-bottom:1px solid var(--steel-line); }
+.price-features li:last-child{ border-bottom:none; }
+.price-features li::before{ content:'✓'; color:var(--ember); font-weight:800; }
+.price-card .btn{ width:100%; }
+
+/* ============================= TESTIMONIALS ============================= */
+.test-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.test-card{ background:var(--card); border:1px solid var(--steel-line); border-radius:var(--radius); padding:30px; }
+.test-quote{ color:var(--text-muted); font-size:15px; line-height:1.75; margin-bottom:22px; }
+.test-author{ display:flex; align-items:center; gap:12px; }
+.test-avatar{ width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,var(--ember),var(--ember-2)); display:flex; align-items:center; justify-content:center; font-family:'Anton'; color:#0b0b0d; font-size:15px;}
+.test-author h5{ font-size:14px; margin-bottom:2px; }
+.test-author span{ font-size:12.5px; color:var(--text-muted); }
+
+/* ============================= CONTACT ============================= */
+.contact-wrap{ display:grid; grid-template-columns:1fr 1.1fr; gap:60px; align-items:start; }
+.contact-info-list{ margin-top:28px; display:flex; flex-direction:column; gap:22px; }
+.contact-info-item{ display:flex; gap:16px; align-items:flex-start; }
+.contact-info-item .ic{
+  width:42px; height:42px; border-radius:10px; background:rgba(255,90,31,0.12); color:var(--ember-2);
+  display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0;
+}
+.contact-info-item h5{ font-size:14.5px; margin-bottom:4px; }
+.contact-info-item p{ color:var(--text-muted); font-size:14px; }
+.contact-info-item a{ color:var(--text-muted); transition:color .2s ease; }
+.contact-info-item a:hover{ color:var(--ember-2); }
+
+.contact-form{ background:var(--card); border:1px solid var(--steel-line); border-radius:var(--radius); padding:36px; }
+.form-row{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+.field{ position:relative; margin-bottom:26px; }
+.field input, .field textarea{
+  width:100%; background:var(--bg-soft); border:1px solid var(--steel-line); border-radius:8px;
+  padding:18px 16px 8px; color:var(--text); font-family:'Inter'; font-size:14.5px; transition:border-color .25s ease;
+}
+.field textarea{ resize:vertical; min-height:110px; }
+.field label{
+  position:absolute; left:16px; top:16px; color:var(--text-muted); font-size:14.5px;
+  pointer-events:none; transition:all .2s ease; background:transparent;
+}
+.field input:focus, .field textarea:focus{ outline:none; border-color:var(--ember); }
+.field input:focus + label, .field input:not(:placeholder-shown) + label,
+.field textarea:focus + label, .field textarea:not(:placeholder-shown) + label{
+  top:7px; font-size:11px; color:var(--ember-2); font-weight:600; letter-spacing:0.5px;
+}
+.field input::placeholder, .field textarea::placeholder{ color:transparent; }
+.submit-btn{ width:100%; position:relative; }
+.submit-btn .label-default, .submit-btn .label-sending, .submit-btn .label-done{
+  display:flex; align-items:center; justify-content:center; gap:8px; transition:opacity .2s ease;
+}
+.submit-btn .label-sending, .submit-btn .label-done{ display:none; }
+.submit-btn.sending .label-default{ display:none; }
+.submit-btn.sending .label-sending{ display:flex; }
+.submit-btn.done .label-sending{ display:none; }
+.submit-btn.done .label-done{ display:flex; }
+.spinner{
+  width:15px; height:15px; border-radius:50%; border:2px solid rgba(11,11,13,0.3); border-top-color:#0b0b0d;
+  animation:spin .7s linear infinite;
+}
+@keyframes spin{ to{ transform:rotate(360deg); } }
+
+/* ============================= FOOTER ============================= */
+footer{ border-top:1px solid var(--steel-line); padding:50px 0 30px; background:var(--bg-soft); }
+.footer-top{ display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:30px; margin-bottom:36px; }
+.footer-links{ display:flex; gap:50px; flex-wrap:wrap; }
+.footer-col h6{ font-size:12.5px; text-transform:uppercase; letter-spacing:1.5px; color:var(--text-muted); margin-bottom:14px; }
+.footer-col a{ display:block; font-size:14px; color:var(--text); margin-bottom:10px; opacity:0.85; transition:opacity .2s ease, color .2s ease; }
+.footer-col a:hover{ opacity:1; color:var(--ember-2); }
+.footer-bottom{ display:flex; justify-content:space-between; flex-wrap:wrap; gap:14px; padding-top:24px; border-top:1px solid var(--steel-line); color:var(--text-muted); font-size:13px; }
+.socials{ display:flex; gap:14px; }
+.socials a{ width:36px; height:36px; border-radius:8px; border:1px solid var(--steel-line); display:flex; align-items:center; justify-content:center; transition:all .25s ease; }
+.socials a:hover{ border-color:var(--ember); color:var(--ember); transform:translateY(-3px); }
+
+/* ============================= CURSOR GLOW ============================= */
+#cursor-glow{
+  position:fixed; width:420px; height:420px; border-radius:50%; pointer-events:none; z-index:1;
+  background:radial-gradient(circle, rgba(255,90,31,0.09), transparent 70%);
+  transform:translate(-50%,-50%); transition:opacity .3s ease; opacity:0;
+}
+
+/* ============================= RESPONSIVE ============================= */
+@media (max-width:1024px){
+  .programs-grid{ grid-template-columns:repeat(2,1fr); }
+  .trainers-grid{ grid-template-columns:repeat(2,1fr); }
+  .pricing-grid{ grid-template-columns:1fr; max-width:440px; margin:0 auto; }
+  .test-grid{ grid-template-columns:1fr; }
+  .stats-grid{ grid-template-columns:repeat(2,1fr); gap:36px;}
+  .contact-wrap{ grid-template-columns:1fr; }
+}
+@media (max-width:760px){
+  .nav-links, .nav-cta .btn-ghost{ display:none; }
+  .burger{ display:flex; }
+  .programs-grid, .trainers-grid{ grid-template-columns:1fr; }
+  .form-row{ grid-template-columns:1fr; }
+  section{ padding:70px 0; }
+  .hero{ padding-top:100px; }
+  #cursor-glow{ display:none; }
+}
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration:0.01ms !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body>
+
+<div id="forge-bar"></div>
+<div id="cursor-glow"></div>
+
+<!-- ============================= NAVBAR ============================= -->
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="#home" class="logo"><span class="logo-mark"></span>FORGE<span>FIT</span></a>
+    <ul class="nav-links">
+      <li><a href="#programs">Programs</a></li>
+      <li><a href="#trainers">Trainers</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Results</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-ghost">Log In</a>
+      <a href="#contact" class="btn btn-primary">Join Now</a>
+    </div>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#programs">Programs</a>
+  <a href="#trainers">Trainers</a>
+  <a href="#pricing">Pricing</a>
+  <a href="#testimonials">Results</a>
+  <a href="#contact">Contact</a>
+  <a href="#contact" class="btn btn-primary">Join Now</a>
+</div>
+
+<!-- ============================= HERO ============================= -->
+<section class="hero" id="home">
+  <canvas id="ember-canvas"></canvas>
+  <div class="hero-grid-lines"></div>
+  <div class="container hero-content">
+    <div class="hero-eyebrow"><span class="dot"></span> Delhi's highest-rated strength gym</div>
+    <h1 class="display">Strength is <span class="accent">Forged</span>,<br>Not Found.
+      <span id="typed-role"></span>
+    </h1>
+    <p class="lede">Real coaching, real plates, real results. FORGE FITNESS combines strength training, conditioning and recovery under one roof — built for people who show up.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-primary">Start Free Trial</a>
+      <a href="#programs" class="btn btn-ghost">Explore Programs</a>
+    </div>
+    <div class="hero-meta">
+      <div><span class="num">4.9★</span><span class="lbl">Google Rating</span></div>
+      <div><span class="num">1,200+</span><span class="lbl">Active Members</span></div>
+      <div><span class="num">24/7</span><span class="lbl">Gym Access</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= STATS ============================= -->
+<section class="stats">
+  <div class="container">
+    <div class="stats-grid reveal-stagger" id="statsGrid">
+      <div class="stat-item"><div class="num" data-target="1200" data-suffix="+">0</div><div class="lbl">Members Trained</div></div>
+      <div class="stat-item"><div class="num" data-target="18" data-suffix="">0</div><div class="lbl">Certified Coaches</div></div>
+      <div class="stat-item"><div class="num" data-target="45000" data-suffix="+">0</div><div class="lbl">Sessions Delivered</div></div>
+      <div class="stat-item"><div class="num" data-target="9" data-suffix=" yrs">0</div><div class="lbl">Forging Strength</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= PROGRAMS ============================= -->
+<section id="programs">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">What We Offer</div>
+      <h2 class="display">Programs built to break plateaus</h2>
+      <p>Every program is coached, tracked and progressed — not just a class on a timetable.</p>
+    </div>
+    <div class="programs-grid reveal-stagger" id="programsGrid">
+      <div class="prog-card" data-tilt>
+        <div class="prog-icon">🏋️</div>
+        <h3>Strength Training</h3>
+        <p>Barbell-first programming for squat, bench and deadlift progress — beginner to competitive.</p>
+        <div class="tags"><span class="tag">Free Weights</span><span class="tag">1-on-1</span></div>
+      </div>
+      <div class="prog-card" data-tilt>
+        <div class="prog-icon">🔥</div>
+        <h3>HIIT Conditioning</h3>
+        <p>45-minute high-output circuits engineered to torch fat and build engine capacity.</p>
+        <div class="tags"><span class="tag">Group</span><span class="tag">45 min</span></div>
+      </div>
+      <div class="prog-card" data-tilt>
+        <div class="prog-icon">🥊</div>
+        <h3>Boxing & Combat</h3>
+        <p>Pad work, bag rounds and technique drills led by ex-national level boxers.</p>
+        <div class="tags"><span class="tag">Beginner OK</span><span class="tag">Group</span></div>
+      </div>
+      <div class="prog-card" data-tilt>
+        <div class="prog-icon">🏆</div>
+        <h3>Powerlifting</h3>
+        <p>Meet-prep programming, peaking cycles and technique coaching for competitive lifters.</p>
+        <div class="tags"><span class="tag">Advanced</span><span class="tag">1-on-1</span></div>
+      </div>
+      <div class="prog-card" data-tilt>
+        <div class="prog-icon">🧘</div>
+        <h3>Mobility & Recovery</h3>
+        <p>Guided stretching, foam rolling and breathwork to keep you training injury-free.</p>
+        <div class="tags"><span class="tag">All Levels</span><span class="tag">30 min</span></div>
+      </div>
+      <div class="prog-card" data-tilt>
+        <div class="prog-icon">🎯</div>
+        <h3>Personal Training</h3>
+        <p>Fully custom programming, nutrition guidance and weekly check-ins with your coach.</p>
+        <div class="tags"><span class="tag">1-on-1</span><span class="tag">Custom Plan</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= TRAINERS ============================= -->
+<section id="trainers" style="background:var(--bg-soft); border-top:1px solid var(--steel-line); border-bottom:1px solid var(--steel-line);">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Our Coaches</div>
+      <h2 class="display">Coached by people who compete</h2>
+      <p>Every FORGE coach is certified and actively competes or has competed in their discipline.</p>
+    </div>
+    <div class="trainers-grid reveal-stagger">
+      <div class="trainer-card"><div class="trainer-photo">AV</div><div class="trainer-info"><h4>Arjun Vora</h4><span>Strength & Powerlifting</span></div></div>
+      <div class="trainer-card"><div class="trainer-photo">RK</div><div class="trainer-info"><h4>Riya Kapoor</h4><span>HIIT & Conditioning</span></div></div>
+      <div class="trainer-card"><div class="trainer-photo">MS</div><div class="trainer-info"><h4>Manish Singh</h4><span>Boxing & Combat</span></div></div>
+      <div class="trainer-card"><div class="trainer-photo">SN</div><div class="trainer-info"><h4>Sana Nair</h4><span>Mobility & Recovery</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= PRICING ============================= -->
+<section id="pricing">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Membership</div>
+      <h2 class="display">Simple pricing, no lock-ins</h2>
+      <p>Pause, upgrade or cancel anytime. No joining fee, no hidden charges.</p>
+    </div>
+    <div class="pricing-grid reveal-stagger">
+      <div class="price-card">
+        <div class="price-name">Basic</div>
+        <div class="price-desc">Gym floor access, self-paced training</div>
+        <div class="price-amount"><span class="curr">₹</span><span class="num">1,499</span><span class="per">/month</span></div>
+        <ul class="price-features">
+          <li>24/7 gym floor access</li>
+          <li>Locker & shower access</li>
+          <li>Free fitness assessment</li>
+          <li>Mobile app tracking</li>
+        </ul>
+        <a href="#contact" class="btn btn-ghost">Choose Basic</a>
+      </div>
+      <div class="price-card featured">
+        <div class="price-name">Forge Pro</div>
+        <div class="price-desc">Group classes + coaching included</div>
+        <div class="price-amount"><span class="curr">₹</span><span class="num">2,999</span><span class="per">/month</span></div>
+        <ul class="price-features">
+          <li>Everything in Basic</li>
+          <li>Unlimited group classes</li>
+          <li>Monthly progress check-in</li>
+          <li>Nutrition guide included</li>
+          <li>Priority class booking</li>
+        </ul>
+        <a href="#contact" class="btn btn-primary">Choose Forge Pro</a>
+      </div>
+      <div class="price-card">
+        <div class="price-name">Elite 1-on-1</div>
+        <div class="price-desc">Fully personal coaching experience</div>
+        <div class="price-amount"><span class="curr">₹</span><span class="num">6,999</span><span class="per">/month</span></div>
+        <ul class="price-features">
+          <li>Everything in Forge Pro</li>
+          <li>Dedicated personal coach</li>
+          <li>Custom program design</li>
+          <li>Weekly 1-on-1 sessions</li>
+        </ul>
+        <a href="#contact" class="btn btn-ghost">Choose Elite</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= TESTIMONIALS ============================= -->
+<section id="testimonials" style="background:var(--bg-soft); border-top:1px solid var(--steel-line); border-bottom:1px solid var(--steel-line);">
+  <div class="container">
+    <div class="section-head reveal">
+      <div class="section-tag">Real Results</div>
+      <h2 class="display">Stories from the floor</h2>
+    </div>
+    <div class="test-grid reveal-stagger">
+      <div class="test-card">
+        <p class="test-quote">Dropped 14kg in 6 months without starving myself. The coaches actually track your lifts every session.</p>
+        <div class="test-author"><div class="test-avatar">PK</div><div><h5>Priya K.</h5><span>Member since 2024</span></div></div>
+      </div>
+      <div class="test-card">
+        <p class="test-quote">Hit my first 100kg deadlift here after 2 years of plateauing on my own. Coaching made the difference.</p>
+        <div class="test-author"><div class="test-avatar">RD</div><div><h5>Rohit D.</h5><span>Member since 2023</span></div></div>
+      </div>
+      <div class="test-card">
+        <p class="test-quote">24/7 access means I can train at 6am before work. Clean equipment, never overcrowded.</p>
+        <div class="test-author"><div class="test-avatar">AN</div><div><h5>Ananya N.</h5><span>Member since 2025</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= CONTACT ============================= -->
+<section id="contact">
+  <div class="container">
+    <div class="contact-wrap">
+      <div class="reveal">
+        <div class="section-tag">Get In Touch</div>
+        <h2 class="display">Start your first session free</h2>
+        <p style="color:var(--text-muted); font-size:16px; line-height:1.7;">Drop your details and a coach will call you within the day to book your free trial session.</p>
+        <div class="contact-info-list">
+          <div class="contact-info-item"><div class="ic">📍</div><div><h5>Address</h5><p>12, Industrial Layout, Sector 21, Gurugram, Haryana</p></div></div>
+          <div class="contact-info-item"><div class="ic">📞</div><div><h5>Call / WhatsApp</h5><p><a href="tel:+919876543210">+91 98765 43210</a></p></div></div>
+          <div class="contact-info-item"><div class="ic">✉️</div><div><h5>Email</h5><p><a href="mailto:hello@forgefitness.in">hello@forgefitness.in</a></p></div></div>
+          <div class="contact-info-item"><div class="ic">🕐</div><div><h5>Hours</h5><p>Open 24/7 for members · Front desk 6am–10pm</p></div></div>
+        </div>
+      </div>
+
+      <form class="contact-form reveal" id="contactForm">
+        <div class="form-row">
+          <div class="field">
+            <input type="text" id="fname" placeholder=" " required>
+            <label for="fname">First Name</label>
+          </div>
+          <div class="field">
+            <input type="text" id="lname" placeholder=" " required>
+            <label for="lname">Last Name</label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <input type="tel" id="phone" placeholder=" " required>
+            <label for="phone">Phone Number</label>
+          </div>
+          <div class="field">
+            <input type="email" id="email" placeholder=" " required>
+            <label for="email">Email</label>
+          </div>
+        </div>
+        <div class="field">
+          <textarea id="msg" placeholder=" "></textarea>
+          <label for="msg">What are your fitness goals?</label>
+        </div>
+        <button type="submit" class="btn btn-primary submit-btn" id="submitBtn">
+          <span class="label-default">Book Free Trial</span>
+          <span class="label-sending"><span class="spinner"></span> Sending...</span>
+          <span class="label-done">✓ We'll Call You Soon</span>
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= FOOTER ============================= -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div style="max-width:280px;">
+        <a href="#home" class="logo" style="margin-bottom:14px; display:inline-flex;"><span class="logo-mark"></span>FORGE<span>FIT</span></a>
+        <p style="color:var(--text-muted); font-size:14px; line-height:1.7; margin-top:14px;">Strength training, conditioning and recovery — built for people who show up.</p>
+      </div>
+      <div class="footer-links">
+        <div class="footer-col">
+          <h6>Gym</h6>
+          <a href="#programs">Programs</a>
+          <a href="#trainers">Trainers</a>
+          <a href="#pricing">Pricing</a>
+        </div>
+        <div class="footer-col">
+          <h6>Contact</h6>
+          <a href="tel:+919876543210">+91 98765 43210</a>
+          <a href="mailto:hello@forgefitness.in">hello@forgefitness.in</a>
+          <a href="#contact">Sector 21, Gurugram</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Forge Fitness. All rights reserved.</span>
+      <div class="socials">
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="YouTube">YT</a>
+        <a href="#" aria-label="WhatsApp">WA</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ============================= NAVBAR SCROLL + FORGE BAR ============================= */
+const navbar = document.getElementById('navbar');
+const forgeBar = document.getElementById('forge-bar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 40);
+  const h = document.documentElement;
+  const scrollPct = (h.scrollTop || document.body.scrollTop) / ((h.scrollHeight || document.body.scrollHeight) - h.clientHeight);
+  forgeBar.style.width = (scrollPct * 100) + '%';
+}, { passive:true });
+
+/* ============================= MOBILE MENU ============================= */
+const burger = document.getElementById('burger');
+const mobileMenu = document.getElementById('mobileMenu');
+burger.addEventListener('click', () => {
+  const open = mobileMenu.classList.toggle('open');
+  burger.setAttribute('aria-expanded', open);
+});
+mobileMenu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  mobileMenu.classList.remove('open');
+  burger.setAttribute('aria-expanded', false);
+}));
+
+/* ============================= TYPING EFFECT ============================= */
+const roles = ["Train like an athlete.", "Coached, not just counted.", "Open 24/7 for members."];
+const typedEl = document.getElementById('typed-role');
+let ri = 0, ci = 0, deleting = false;
+function typeLoop(){
+  const current = roles[ri];
+  if(!deleting){
+    ci++;
+    if(ci > current.length){ deleting = true; setTimeout(typeLoop, 1400); return; }
+  } else {
+    ci--;
+    if(ci < 0){ deleting = false; ri = (ri+1) % roles.length; ci = 0; }
+  }
+  typedEl.innerHTML = current.substring(0, ci) + '<span class="cursor">&nbsp;</span>';
+  setTimeout(typeLoop, deleting ? 35 : 65);
+}
+typeLoop();
+
+/* ============================= EMBER PARTICLE CANVAS ============================= */
+const canvas = document.getElementById('ember-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas(){
+  canvas.width = canvas.offsetWidth;
+  canvas.height = canvas.offsetHeight;
+}
+function initParticles(){
+  particles = [];
+  const count = window.innerWidth < 760 ? 30 : 70;
+  for(let i=0;i<count;i++){
+    particles.push({
+      x: Math.random()*canvas.width,
+      y: canvas.height + Math.random()*canvas.height,
+      r: Math.random()*2 + 0.6,
+      speed: Math.random()*0.6 + 0.2,
+      drift: (Math.random()-0.5)*0.4,
+      glow: Math.random()*0.5 + 0.3
+    });
+  }
+}
+function animateEmbers(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.y -= p.speed;
+    p.x += p.drift;
+    if(p.y < -10){ p.y = canvas.height + 10; p.x = Math.random()*canvas.width; }
+    const grad = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*4);
+    grad.addColorStop(0, `rgba(255,170,60,${p.glow})`);
+    grad.addColorStop(1, 'rgba(255,90,31,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r*4,0,Math.PI*2);
+    ctx.fill();
+  });
+  requestAnimationFrame(animateEmbers);
+}
+resizeCanvas(); initParticles(); animateEmbers();
+window.addEventListener('resize', ()=>{ resizeCanvas(); initParticles(); });
+
+/* ============================= SCROLL REVEAL ============================= */
+const revealEls = document.querySelectorAll('.reveal, .reveal-stagger');
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('in');
+      io.unobserve(entry.target);
+    }
+  });
+}, { threshold:0.15 });
+revealEls.forEach(el=>io.observe(el));
+
+/* ============================= COUNTER ANIMATION ============================= */
+const counters = document.querySelectorAll('.stat-item .num');
+const counterIO = new IntersectionObserver((entries)=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      const el = entry.target;
+      const target = parseInt(el.getAttribute('data-target'), 10);
+      const suffix = el.getAttribute('data-suffix') || '';
+      const duration = 1600;
+      const start = performance.now();
+      function tick(now){
+        const progress = Math.min((now-start)/duration, 1);
+        const eased = 1 - Math.pow(1-progress, 3);
+        el.textContent = Math.floor(eased * target).toLocaleString() + suffix;
+        if(progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      counterIO.unobserve(el);
+    }
+  });
+}, { threshold:0.5 });
+counters.forEach(el=>counterIO.observe(el));
+
+/* ============================= CARD TILT ============================= */
+document.querySelectorAll('[data-tilt]').forEach(card=>{
+  card.addEventListener('mousemove', (e)=>{
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const rotX = ((y / rect.height) - 0.5) * -8;
+    const rotY = ((x / rect.width) - 0.5) * 8;
+    card.style.transform = `perspective(700px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-4px)`;
+  });
+  card.addEventListener('mouseleave', ()=>{
+    card.style.transform = 'perspective(700px) rotateX(0) rotateY(0) translateY(0)';
+  });
+});
+
+/* ============================= CURSOR GLOW ============================= */
+const glow = document.getElementById('cursor-glow');
+window.addEventListener('mousemove', (e)=>{
+  glow.style.opacity = '1';
+  glow.style.left = e.clientX + 'px';
+  glow.style.top = e.clientY + 'px';
+});
+window.addEventListener('mouseleave', ()=>{ glow.style.opacity = '0'; });
+
+/* ============================= CONTACT FORM SUBMIT ============================= */
+const form = document.getElementById('contactForm');
+const submitBtn = document.getElementById('submitBtn');
+form.addEventListener('submit', (e)=>{
+  e.preventDefault();
+  submitBtn.classList.add('sending');
+  setTimeout(()=>{
+    submitBtn.classList.remove('sending');
+    submitBtn.classList.add('done');
+    setTimeout(()=>{
+      submitBtn.classList.remove('done');
+      form.reset();
+    }, 2600);
+  }, 1400);
+});
+</script>
+</body>
+</html>
